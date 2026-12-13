@@ -44,7 +44,6 @@ On Windows PowerShell use `copy .env.dev .env.dev`. The server reads `.env.<NODE
 You should see `Connected to MSSQL` and `API running on http://localhost:4000`.
 
 > Local SQL Server with a self-signed certificate? Set `DB_TRUST_SERVER_CERT=true` in `.env.dev`.
-> Don't do that in production.
 
 ### 3. Start the web app
 
@@ -55,6 +54,8 @@ npm run dev
 ```
 
 Open <http://localhost:5173>. The Vite dev server forwards `/api` calls to port 4000, so no CORS setup is needed while developing.
+
+```Update the DB props in the env.dev file```
 
 ### Run the tests
 
