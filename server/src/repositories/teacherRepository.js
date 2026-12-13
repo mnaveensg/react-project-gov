@@ -1,5 +1,6 @@
 const { getPool, sql } = require('../config/db.js');
 const { rethrowDuplicateAsConflict } = require('../utils/sqlErrors.js');
+const { fetchAllByOffset } = require('../utils/fetchAllByOffset.js');
 
 const DUPLICATE_MESSAGES = {
   UQ_Teachers_email: 'A teacher with this email already exists',
@@ -27,12 +28,18 @@ const teacherRepository = {
   async findAll() {
     try {
       const pool = await getPool();
-      const result = await pool.request().query(`
-        SELECT name, subject, email, contactNumber
-        FROM dbo.Teachers
-        ORDER BY id
-      `);
-      return result.recordset;
+      return await fetchAllByOffset(async (offset, limit) => {
+        const result = await pool
+          .request()
+          .input('offset', sql.Int, offset)
+          .input('limit', sql.Int, limit).query(`
+            SELECT name, subject, email, contactNumber
+            FROM dbo.Teachers
+            ORDER BY id
+            OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY
+          `);
+        return result.recordset;
+      });
     } catch (error) {
       throw error;
     }

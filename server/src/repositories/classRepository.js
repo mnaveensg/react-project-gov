@@ -1,5 +1,6 @@
 const { getPool, sql } = require('../config/db.js');
 const { rethrowDuplicateAsConflict } = require('../utils/sqlErrors.js');
+const { fetchAllByOffset } = require('../utils/fetchAllByOffset.js');
 
 const DUPLICATE_MESSAGES = {
   UQ_Classes_formTeacherId: 'This teacher is already the form teacher of another class',
@@ -28,14 +29,21 @@ const classRepository = {
   async findAllWithFormTeacher() {
     try {
       const pool = await getPool();
-      const result = await pool.request().query(`
-        SELECT c.level, c.name, t.name AS formTeacherName
-        FROM dbo.Classes AS c
-        INNER JOIN dbo.Teachers AS t ON t.id = c.formTeacherId
-        ORDER BY c.level, c.name
-      `);
+      const rows = await fetchAllByOffset(async (offset, limit) => {
+        const result = await pool
+          .request()
+          .input('offset', sql.Int, offset)
+          .input('limit', sql.Int, limit).query(`
+            SELECT c.level, c.name, t.name AS formTeacherName
+            FROM dbo.Classes AS c
+            INNER JOIN dbo.Teachers AS t ON t.id = c.formTeacherId
+            ORDER BY c.level, c.name
+            OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY
+          `);
+        return result.recordset;
+      });
 
-      return result.recordset.map((row) => ({
+      return rows.map((row) => ({
         level: row.level,
         name: row.name,
         formTeacher: { name: row.formTeacherName },

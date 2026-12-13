@@ -44,3 +44,23 @@ BEGIN
     );
 END
 GO
+
+-- The unique constraints above already create indexes on email, formTeacherId and (level, name),
+-- but they don't cover every column the API reads. These add the missing columns so SQL Server
+-- can answer the queries straight from the index instead of doing an extra lookup per row.
+
+-- Speeds up findByEmail (login/lookup) without a key lookup back to the clustered index.
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Teachers_email_covering' AND object_id = OBJECT_ID('dbo.Teachers'))
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_Teachers_email_covering
+        ON dbo.Teachers (email) INCLUDE (name, subject, contactNumber);
+END
+GO
+
+-- Speeds up the class list query (ORDER BY level, name joined to Teachers on formTeacherId).
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Classes_level_name_formTeacherId' AND object_id = OBJECT_ID('dbo.Classes'))
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_Classes_level_name_formTeacherId
+        ON dbo.Classes (level, name) INCLUDE (formTeacherId);
+END
+GO
