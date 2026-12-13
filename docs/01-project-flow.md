@@ -9,17 +9,19 @@ flowchart LR
     A[Browser<br/>React app] -- "fetch /api/..." --> B[Express API]
     B --> C[Route]
     C --> D[Validator]
-    D --> E[Service]
-    E --> F[Repository]
-    F -- "parameterised SQL" --> G[(SQL Server)]
+    D --> E[Controller]
+    E --> F[Service]
+    F --> G[Repository]
+    G -- "parameterised SQL" --> H[(SQL Server)]
 ```
 
 Each layer has one job:
 
 | Layer      | Folder                      | Job                                                    |
 | ---------- | --------------------------- | ------------------------------------------------------ |
-| Route      | `server/src/routes`         | Read request, call validator + service, send response  |
+| Route      | `server/src/routes`         | Map HTTP methods and paths to controller methods       |
 | Validator  | `server/src/validators`     | Clean and check the request body                       |
+| Controller | `server/src/controllers`    | Call services and send success/error HTTP responses    |
 | Service    | `server/src/services`       | Business rules (e.g. "teacher must exist")             |
 | Repository | `server/src/repositories`   | The only place with SQL                                |
 
@@ -30,7 +32,7 @@ If you want to change something, you almost always know which folder to open.
 File: `server/src/index.js`
 
 1. `config/env.js` reads `server/.env.dev` (or `.env.<NODE_ENV>`) and **crashes immediately** if a DB variable is missing (better than failing on the first request).
-2. Repositories are created, services get the repositories injected, `createApp` gets the services. Nothing is hidden/global, so tests can swap in fakes.
+2. Repositories are created; services receive repositories; controllers receive services; `createApp` receives controllers. This dependency chain is explicit, has no hidden globals, and tests can swap in fakes.
 3. We connect to SQL Server once (`getPool()`), then start listening on the port.
 4. On `Ctrl+C` we stop accepting requests and close the DB pool properly.
 

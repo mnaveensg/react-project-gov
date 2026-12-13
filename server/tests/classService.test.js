@@ -1,8 +1,8 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { createClassService } from '../src/services/classService.js';
-import { AppError } from '../src/utils/AppError.js';
-import { rethrowDuplicateAsConflict } from '../src/utils/sqlErrors.js';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { createClassService } = require('../src/services/classService.js');
+const { AppError } = require('../src/utils/AppError.js');
+const { rethrowDuplicateAsConflict } = require('../src/utils/sqlErrors.js');
 
 const mary = { id: 7, name: 'Mary', email: 'teachermary@gmail.com' };
 

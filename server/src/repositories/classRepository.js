@@ -1,15 +1,15 @@
-import { getPool, sql } from '../config/db.js';
-import { rethrowDuplicateAsConflict } from '../utils/sqlErrors.js';
+const { getPool, sql } = require('../config/db.js');
+const { rethrowDuplicateAsConflict } = require('../utils/sqlErrors.js');
 
 const DUPLICATE_MESSAGES = {
   UQ_Classes_formTeacherId: 'This teacher is already the form teacher of another class',
   UQ_Classes_level_name: 'A class with this name already exists in this level',
 };
 
-export const classRepository = {
+const classRepository = {
   async create({ level, name, formTeacherId }) {
-    const pool = await getPool();
     try {
+      const pool = await getPool();
       const result = await pool
         .request()
         .input('level', sql.NVarChar(50), level)
@@ -26,19 +26,24 @@ export const classRepository = {
   },
 
   async findAllWithFormTeacher() {
-    const pool = await getPool();
-    const result = await pool.request().query(`
-      SELECT c.level, c.name, t.name AS formTeacherName
-      FROM dbo.Classes AS c
-      INNER JOIN dbo.Teachers AS t ON t.id = c.formTeacherId
-      ORDER BY c.level, c.name
-    `);
+    try {
+      const pool = await getPool();
+      const result = await pool.request().query(`
+        SELECT c.level, c.name, t.name AS formTeacherName
+        FROM dbo.Classes AS c
+        INNER JOIN dbo.Teachers AS t ON t.id = c.formTeacherId
+        ORDER BY c.level, c.name
+      `);
 
-    // shaping it here so the API response matches the contract: formTeacher: { name }
-    return result.recordset.map((row) => ({
-      level: row.level,
-      name: row.name,
-      formTeacher: { name: row.formTeacherName },
-    }));
+      return result.recordset.map((row) => ({
+        level: row.level,
+        name: row.name,
+        formTeacher: { name: row.formTeacherName },
+      }));
+    } catch (error) {
+      throw error;
+    }
   },
 };
+
+module.exports = { classRepository };

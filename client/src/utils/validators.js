@@ -5,7 +5,7 @@ export const LIMITS = {
   name: 100,
   email: 255,
   className: 50,
-  contactNumber: 20,
+  contactNumber: 15,
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -4,19 +4,9 @@ How to test the API from Postman. Make sure the server is running first (`cd ser
 
 Base url: `http://localhost:4000`
 
-## Option A: import the collection (fastest)
-
-1. Open Postman -> **Import**.
-2. Pick [postman/school-admin.postman_collection.json](../postman/school-admin.postman_collection.json).
-3. The collection has a variable `baseUrl` = `http://localhost:4000`. Change it (Collection -> Variables) if your port is different or you're testing a hosted API.
-4. Run requests one by one, or use **Run collection** to run all in order. Each request has simple tests (status code checks) on the **Tests** tab.
+Create the requests manually: for every POST use **Body** -> **raw** -> **JSON**, and Postman adds `Content-Type: application/json` automatically.
 
 > Run order matters: teachers first, then classes (a class needs an existing teacher).
-> The collection uses a random email for the teacher on every run, so you can re-run it without hitting duplicate errors. The "duplicate" requests re-use that same email on purpose.
-
-## Option B: create the requests manually
-
-For every POST: **Body** -> **raw** -> **JSON**, and Postman adds `Content-Type: application/json` automatically.
 
 ### 1. Register a teacher
 
@@ -119,7 +109,7 @@ All errors have the shape `{ "error": "..." }`.
 | POST `/api/classes` with an email that isn't registered       | 404             | `No teacher found with email nobody@gmail.com`               |
 | POST `/api/classes` for a teacher who already has a class     | 409             | `This teacher is already the form teacher of another class`  |
 | POST `/api/classes` same level + class name again (new teacher) | 409           | `A class with this name already exists in this level`        |
-| GET `/api/unknown`                                            | 404             | `Route not found`                                            |
+| GET `/api/unknown`                                            | 404             | `Resource not found`                                          |
 
 ## Handy things
 

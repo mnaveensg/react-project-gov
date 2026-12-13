@@ -11,10 +11,9 @@ Small admin app to keep track of **teachers** and **classes** (with a form teach
 
 ```text
 react-project/
-├── client/      React app (pages, reusable components, hooks, api calls)
-├── server/      Express API (routes -> services -> repositories)
+├── client/      React app (pages, reusable components, hooks, API calls, lazy routes)
+├── server/      Express API (main route -> subroutes -> controllers -> services -> repositories)
 ├── database/    schema.sql (tables + constraints)
-├── postman/     Postman collection to test the API
 └── docs/        Step by step explanation of how everything works
 ```
 

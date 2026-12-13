@@ -231,6 +231,18 @@ body {
   color: var(--color-primary);
 }
 
+.form__required-note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.form__required-note span,
+.field__required {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
 /* ---------- Feedback ---------- */
 .alert {
   padding: 12px 16px;

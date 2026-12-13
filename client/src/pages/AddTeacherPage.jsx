@@ -31,6 +31,9 @@ export default function AddTeacherPage() {
       <form className="stack" onSubmit={handleSubmit} noValidate>
         <div className="card form">
           {submitError && <Alert type="error">{submitError}</Alert>}
+          <p className="form__required-note">
+            <span aria-hidden="true">*</span> All fields are mandatory.
+          </p>
 
           <TextField
             label="Name"
@@ -41,6 +44,7 @@ export default function AddTeacherPage() {
             error={errors.name}
             maxLength={LIMITS.name}
             autoComplete="off"
+            required
           />
           <SelectField
             label="Subject"
@@ -50,6 +54,7 @@ export default function AddTeacherPage() {
             value={values.subject}
             onChange={handleChange}
             error={errors.subject}
+            required
           />
           <TextField
             label="Email Address"
@@ -61,6 +66,7 @@ export default function AddTeacherPage() {
             error={errors.email}
             maxLength={LIMITS.email}
             autoComplete="off"
+            required
           />
           <TextField
             label="Work Contact Number"
@@ -73,6 +79,7 @@ export default function AddTeacherPage() {
             error={errors.contactNumber}
             maxLength={LIMITS.contactNumber}
             autoComplete="off"
+            required
           />
         </div>
 

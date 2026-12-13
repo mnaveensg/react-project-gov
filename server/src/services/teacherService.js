@@ -1,12 +1,22 @@
 // Business logic lives here. The repository is passed in so we can fake it in unit tests.
-export function createTeacherService({ teacherRepository }) {
+function createTeacherService({ teacherRepository }) {
   return {
-    registerTeacher(teacher) {
-      return teacherRepository.create(teacher);
+    async registerTeacher(teacher) {
+      try {
+        return await teacherRepository.create(teacher);
+      } catch (error) {
+        throw error;
+      }
     },
 
-    listTeachers() {
-      return teacherRepository.findAll();
+    async listTeachers() {
+      try {
+        return await teacherRepository.findAll();
+      } catch (error) {
+        throw error;
+      }
     },
   };
 }
+
+module.exports = { createTeacherService };

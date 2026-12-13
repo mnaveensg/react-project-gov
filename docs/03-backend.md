@@ -1,6 +1,6 @@
 # 03 - Backend
 
-Express 5 on Node 20+, ES modules (`import`/`export`).
+Express 5 on Node 20+. Server modules use CommonJS (`require` / `module.exports`).
 
 ## Files
 
@@ -12,7 +12,8 @@ server/
 │   ├── config/
 │   │   ├── env.js                reads .env.dev and validates once
 │   │   └── db.js                 shared MSSQL connection pool
-│   ├── routes/                   teacherRoutes.js, classRoutes.js
+│   ├── routes/                   index.js, teacherRoutes.js, classRoutes.js
+│   ├── controllers/              teacherController.js, classController.js
 │   ├── validators/               fieldReaders.js (shared), teacherValidator.js, classValidator.js
 │   ├── services/                 teacherService.js, classService.js
 │   ├── repositories/             teacherRepository.js, classRepository.js (all SQL)
@@ -23,23 +24,35 @@ server/
 
 ## How a request travels
 
-`route` -> `validator` -> `service` -> `repository` -> SQL Server
+`main route` -> `sub route` -> `controller` -> `validator` -> `service` -> `repository` -> `SQL Server` -> `controller response`
 
-- **Route** stays tiny: 3 or 4 lines per endpoint.
-- **Validator** returns clean values (trimmed, email lowercased) or throws a 400 listing **all** the problems at once, e.g. `name is required, email must be a valid email address`.
-- **Service** has the business rules. `createClass` checks the teacher exists (404) before inserting.
+- **Main route** (`routes/index.js`) mounts `/api/teachers` and `/api/classes`.
+- **Subroute** maps an HTTP method and path to one controller function.
+- **Controller** handles the HTTP input/output and calls the service through a validator where needed.
+- **Validator** returns clean values (trimmed, email lowercased) or throws a 400 listing all problems.
+- **Service** contains business rules. `createClass` checks the teacher exists (404) before inserting.
 - **Repository** is the only place that knows SQL.
+- **asyncHandler** forwards promise or thrown errors to `errorHandler`.
 
-## Dependency injection (why `createApp({ ... })`)
+## Dependency injection
 
-`createTeacherService({ teacherRepository })` and `createApp({ teacherService, classService })` take their dependencies as arguments instead of importing them. `index.js` is the one place that wires real things together. In tests we pass fakes, so tests run in milliseconds with no database.
+`createTeacherService({ teacherRepository })`, `createTeacherController({ teacherService })`, and `createApp({ teacherController, classController })` receive dependencies as arguments instead of using globals. `index.js` wires repositories -> services -> controllers -> app. Tests pass fake services or controllers and do not need a database.
 
 ## Error handling
 
-- Expected problems: `throw new AppError(statusCode, message)`. The message is safe to show to the client.
-- Anything else is a bug: logged with the request id on the server, client gets a generic 500. DB messages, stack traces and passwords never leave the server.
-- Broken JSON and too-big bodies are mapped in `errorHandler.js` (400 / 413).
-- Express 5 forwards errors from `async` handlers automatically, so no `try/catch` in the routes.
+All HTTP errors use the shared JSON shape:
+
+```json
+{ "error": "message" }
+```
+
+`utils/response.js` supplies standard default messages for 400, 401, 403, 404, 409, 413, 429 and 500. A specific safe message passed by `AppError` overrides the default. Unknown errors are logged with the request id on the server and return the generic 500 message; database details, stack traces and passwords never leave the server.
+
+- Broken JSON: 400
+- Body too large: 413
+- Unknown route: 404
+- Duplicate/conflict: 409
+- Unexpected server/database error: 500
 
 ## Config
 
@@ -62,11 +75,13 @@ All settings come from `server/.env.dev` (copy it from `.env.dev`). The file loa
 ## Adding a new endpoint (checklist)
 
 1. Table/constraint in `database/schema.sql`
-2. Query in a repository
-3. Rule in a service
-4. Validator for the body
-5. Route + register it in `app.js`
-6. Test in `server/tests`
+2. Parameterized query in a repository
+3. Business rule in a service
+4. Request validation in a validator
+5. HTTP input/output in a controller
+6. Method and path in a subroute
+7. Mount/register the subroute in `routes/index.js` and `app.js`
+8. Add unit/API tests in `server/tests`
 
 ## Tests
 
@@ -74,4 +89,4 @@ All settings come from `server/.env.dev` (copy it from `.env.dev`). The file loa
 
 - `validators.test.js` - input cleaning and error messages
 - `classService.test.js` - teacher lookup, 404, duplicate -> 409 mapping
-- `api.test.js` - real HTTP calls against the Express app with fake services (status codes, `{ error }` format, no leaking of 500 details, security headers)
+- `api.test.js` - real HTTP calls against the Express app with fake services and controllers (status codes, shared `{ error }` format, no leaking of 500 details, security headers)

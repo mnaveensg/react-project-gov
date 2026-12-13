@@ -1,22 +1,16 @@
-import { Router } from 'express';
-import { parseClassInput } from '../validators/classValidator.js';
-import { HTTP_STATUS } from '../utils/httpStatus.js';
+const { Router } = require('express');
+const { asyncHandler } = require('../middleware/asyncHandler.js');
 
-export function createClassRouter(classService) {
+function createClassRouter(classController) {
   const router = Router();
 
   // POST /api/classes
-  router.post('/', async (req, res) => {
-    const classInput = parseClassInput(req.body);
-    const createdClass = await classService.createClass(classInput);
-    res.status(HTTP_STATUS.CREATED).json({ data: createdClass });
-  });
+  router.post('/', asyncHandler(classController.createClass));
 
   // GET /api/classes
-  router.get('/', async (req, res) => {
-    const classes = await classService.listClasses();
-    res.status(HTTP_STATUS.OK).json({ data: classes });
-  });
+  router.get('/', asyncHandler(classController.getClasses));
 
   return router;
 }
+
+module.exports = { createClassRouter };

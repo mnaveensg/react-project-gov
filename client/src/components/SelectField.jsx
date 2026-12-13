@@ -12,6 +12,7 @@ export default function SelectField({
   placeholder = 'Select...',
   error,
   hint,
+  required = false,
   ...selectProps
 }) {
   const selectId = useId();
@@ -21,12 +22,15 @@ export default function SelectField({
     <div className="field">
       <label htmlFor={selectId} className="field__label">
         {label}
+        {required && <span className="field__required" aria-hidden="true"> *</span>}
       </label>
       <select
         id={selectId}
         name={name}
         value={value}
         onChange={onChange}
+        required={required}
+        aria-required={required}
         disabled={options.length === 0}
         className={`field__control ${error ? 'field__control--invalid' : ''}`}
         aria-invalid={Boolean(error)}

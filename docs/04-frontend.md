@@ -7,7 +7,8 @@ React 19 + Vite + React Router. Plain CSS (one file), no UI library, so there's 
 ```text
 client/src/
 ├── main.jsx                 mounts <App /> inside BrowserRouter
-├── App.jsx                  route table
+├── App.jsx                  renders layout and loops through route configuration
+├── routes/appRoutes.jsx     paths, redirects and lazy page imports
 ├── api/
 │   ├── httpClient.js        the only place that calls fetch()
 │   ├── teacherApi.js        getTeachers, createTeacher
@@ -102,3 +103,7 @@ const COLUMNS = [{ key: 'name', header: 'Name' }];
 npm run build   # output in client/dist
 npm test        # validators
 ```
+
+## Routing and lazy loading
+
+`routes/appRoutes.jsx` stores route paths, redirect paths and `React.lazy()` page imports. `App.jsx` maps that configuration into reusable `<Route>` entries inside the shared layout. This keeps route definitions in one place and loads page bundles only when the route is visited. `<Suspense>` displays the shared `Loader` while a layout or page chunk loads.

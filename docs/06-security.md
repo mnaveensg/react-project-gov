@@ -12,7 +12,8 @@ What's already in place and what you should still do before a real production re
 | Security headers   | `helmet` (nosniff, frame protection, etc.), `x-powered-by` removed          |
 | CORS               | Only the origin in `CORS_ORIGIN`, only GET and POST                         |
 | Abuse protection   | Rate limit 100 req/min per IP                                               |
-| Error leakage      | Unknown errors return a generic 500, details only in server logs           |
+| Error leakage      | Unknown errors return a shared generic 500 JSON, details only in server logs |
+| Error consistency  | `response.js` and `errorHandler.js` provide standard JSON for 400/404/409/413/429/500 |
 | Secrets            | Only in `.env.dev` / `.env.*` (git-ignored), `.env.dev` has placeholders               |
 | Fail fast          | Server refuses to start if DB config is missing                             |
 | DB connection      | Encrypted by default (`DB_ENCRYPT=true`)                                    |
