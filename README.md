@@ -56,6 +56,8 @@ npm run dev
 
 Open <http://localhost:5173>. The Vite dev server forwards `/api` calls to port 4000, so no CORS setup is needed while developing.
 
+``` Update the DB Props in env.dev```
+
 ### Run the tests
 
 ```bash
